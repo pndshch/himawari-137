@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ひまわり 137° · Pinda Lab</title>
+<meta name="description" content="ひまわり が たね を ならべる 「おうごんかく 137.5°」 を ゆびで さわる あそびば。フィボナッチ・5〜9歳・Pinda Lab。">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:linear-gradient(180deg,#5b8eb5 0%,#7fbfd1 35%,#a3d36c 60%,#74a847 100%);color:#2a1a0c;font-family:-apple-system,"Hiragino Maru Gothic ProN","Yu Gothic Medium",system-ui,sans-serif;overflow-x:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+body{display:flex;flex-direction:column;align-items:center;padding:10px 12px 32px;min-height:100vh}
+.topbar{width:100%;max-width:480px;display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.title{font-size:24px;font-weight:800;color:#3a2410;text-shadow:0 1px 0 rgba(255,255,255,0.4)}
+.subtitle{font-size:11px;color:#6b4720;margin-top:1px}
+.icon-btn{background:rgba(255,255,255,0.4);border:1.5px solid rgba(58,36,16,0.2);color:#3a2410;width:42px;height:42px;border-radius:21px;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;margin-left:6px}
+.icon-btn:active{transform:scale(0.92)}
+.btn-row{display:flex}
+.flower-wrap{position:relative;width:min(94vw,430px);height:min(94vw,430px);flex-shrink:0;margin:6px auto 12px;border-radius:18px;overflow:hidden;background:linear-gradient(180deg,#7eb1d4 0%,#9fcd80 50%,#5e8c3a 100%);box-shadow:0 6px 18px rgba(0,0,0,0.2)}
+canvas#flower{display:block;width:100%;height:100%;cursor:grab}
+canvas#flower:active{cursor:grabbing}
+.angle-card{width:100%;max-width:480px;background:rgba(255,255,255,0.55);border:1.5px solid rgba(58,36,16,0.15);border-radius:16px;padding:10px 16px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.angle-num{font-size:32px;font-weight:800;color:#3a2410;line-height:1;letter-spacing:-1px}
+.angle-deg{font-size:18px;color:#6b4720;margin-left:1px}
+.angle-label{font-size:10px;color:#6b4720;margin-bottom:2px}
+.spiral-info{font-size:13px;color:#3a2410;text-align:right;font-weight:600}
+.spiral-info .fib{color:#c8541a}
+.spiral-info .ray{color:#1a5b8a}
+.slider-row{width:100%;max-width:480px;display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.step-btn{background:rgba(255,255,255,0.5);border:1.5px solid rgba(58,36,16,0.2);color:#3a2410;width:40px;height:40px;border-radius:20px;font-size:20px;font-weight:700;cursor:pointer;flex-shrink:0}
+.step-btn:active{transform:scale(0.9)}
+input[type=range]{flex:1;-webkit-appearance:none;appearance:none;height:8px;background:rgba(255,255,255,0.5);border-radius:4px;outline:none;border:1.5px solid rgba(58,36,16,0.15)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:24px;height:24px;background:#f9a541;border:3px solid #fff;border-radius:50%;cursor:pointer;box-shadow:0 2px 4px rgba(0,0,0,0.2)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;background:#f9a541;border:3px solid #fff;border-radius:50%;cursor:pointer;box-shadow:0 2px 4px rgba(0,0,0,0.2)}
+.preset-row{width:100%;max-width:480px;display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:14px}
+.preset-btn{background:rgba(255,255,255,0.4);border:1.5px solid rgba(58,36,16,0.2);color:#3a2410;border-radius:10px;padding:9px 4px;font-size:12px;font-weight:700;cursor:pointer;line-height:1.1;display:flex;flex-direction:column;align-items:center;gap:2px}
+.preset-btn:active{transform:scale(0.95)}
+.preset-btn.active{background:rgba(249,165,65,0.6);border-color:#c8541a;color:#3a1a0c}
+.preset-btn.golden{background:linear-gradient(180deg,#fde08a,#f9a541);border-color:#c8541a;color:#3a1a0c}
+.preset-btn.golden.active{background:linear-gradient(180deg,#f9a541,#c8541a);color:#fff}
+.preset-btn .lbl{font-size:9px;font-weight:500;color:#6b4720;margin-top:1px}
+.preset-btn.golden .lbl{color:#c8541a}
+.preset-btn.golden.active .lbl{color:#fde08a}
+.story{width:100%;max-width:480px;font-size:12px;line-height:1.75;color:#3a2410;background:rgba(255,255,255,0.55);padding:14px 16px;border-radius:14px;margin-bottom:12px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.story h3{font-size:13px;color:#3a1a0c;margin-bottom:6px;font-weight:700}
+.story strong{color:#c8541a}
+.story em{color:#1a5b8a;font-style:normal;font-weight:600}
+.footer{font-size:10px;color:#3a2410;opacity:0.6;margin-top:6px;text-align:center}
+.footer a{color:#3a2410}
+@media(max-height:680px){.story{display:none}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div>
+    <div class="title" data-i18n="title">ひまわり 137°</div>
+    <div class="subtitle" data-i18n="subtitle">フィボナッチ · 5〜9歳</div>
+  </div>
+  <div class="btn-row">
+    <button class="icon-btn" id="lang-btn">EN</button>
+  </div>
+</div>
+
+<div class="flower-wrap">
+  <canvas id="flower"></canvas>
+</div>
+
+<div class="angle-card">
+  <div>
+    <div class="angle-label" data-i18n="angleLabel">かく(角度)</div>
+    <div><span class="angle-num" id="angleNum">137.5</span><span class="angle-deg">°</span></div>
+  </div>
+  <div class="spiral-info" id="spiralInfo">—</div>
+</div>
+
+<div class="slider-row">
+  <button class="step-btn" id="minus-btn">−</button>
+  <input id="angleSlider" type="range" min="40" max="180" value="137.5" step="0.05">
+  <button class="step-btn" id="plus-btn">+</button>
+</div>
+
+<div class="preset-row">
+  <button class="preset-btn" data-angle="60">60°<span class="lbl" data-i18n="rays6">6本</span></button>
+  <button class="preset-btn" data-angle="90">90°<span class="lbl" data-i18n="rays4">4本</span></button>
+  <button class="preset-btn" data-angle="120">120°<span class="lbl" data-i18n="rays3">3本</span></button>
+  <button class="preset-btn golden active" data-angle="137.50776">137.5°<span class="lbl" data-i18n="goldenLbl">✨おうごん</span></button>
+  <button class="preset-btn" data-angle="144">144°<span class="lbl" data-i18n="rays5">5本</span></button>
+  <button class="preset-btn" data-angle="180">180°<span class="lbl" data-i18n="rays2">2本</span></button>
+</div>
+
+<div class="story" id="story">
+  <h3 data-i18n="storyTitle">🌻 ひまわり 137° · ぜんぶ おなじ かく で たねを おく</h3>
+  <p data-i18n="storyBody">
+  <strong>ひまわり</strong> の おはな の まんなか には、 <strong>たね が ぐるぐる の もよう</strong> で ぎっしり ならんで いる。 でも、 ひまわり は <strong>もよう を おぼえて いる</strong> わけ じゃない。 やってる ことは <em>たった ひとつ</em>： <strong>あたらしい たね を、 まえの たね から ちょうど 137.5° まわした ばしょ に おく</strong>。 それだけ を、 700かい くりかえす。 すると <em>すきまなく、 かさならず、 ぐるぐる の もよう</em> が おのずと できる。<br><br>
+  この <strong>137.5°</strong> は <strong>「おうごんかく」 (golden angle)</strong>。 ふつう の 数(2,3,4,5…) で 360° を わった かく(180°,120°,90°,72°…) を つかう と、 たね は <strong>まっすぐ の すじ</strong> に なって、 すきま が できる。 でも 137.5° だけ は どんな 数 で わっても <em>きれいに 割り切れない</em>。 だから たね が <strong>すきま に すきま を うめて</strong>、 おどろく ほど ぎっしり ならぶ。<br><br>
+  ぐるぐる の すじ を かぞえる と、 ⤴ <strong>21・34・55…</strong> という <strong>「フィボナッチの 数」</strong> に なる ——  ひとつ まえ と さらに ひとつ まえ を たした 数。 <strong>まつぼっくり、 パイナップル、 ロマネスコ、 デイジー</strong> ぜんぶ おなじ。<br><br>
+  <strong>かく を ちょっと だけ うごかして</strong>(137.4° や 137.6° に) 見て ごらん ——  もよう が <strong>がたがた に くずれる</strong>。 137.50° に もどす と、 <em>ぴたっと</em> もどる。 きみの ゆび で、 ひまわり の ひみつ を さわる。
+  </p>
+</div>
+
+<div class="footer">© Pinda Lab · <a href="https://pndshch.github.io/">pndshch.github.io</a></div>
+
+<script>
+"use strict";
+
+// ============ I18N =============
+const TR = {
+  ja: {
+    title: 'ひまわり 137°',
+    subtitle: 'フィボナッチ · 5〜9歳',
+    angleLabel: 'かく(角度)',
+    rays6: '6本', rays4: '4本', rays3: '3本', rays5: '5本', rays2: '2本',
+    goldenLbl: '✨おうごん',
+    rayCount: (k) => `${k} ぼん の すじ`,
+    fibCount: (a, b) => `↻ ${a}まい / ↺ ${b}まい (フィボナッチ)`,
+    spiralCount: (a, b) => `↻ ${a}まい / ↺ ${b}まい`,
+    chaos: 'ばらばら',
+    storyTitle: '🌻 ひまわり 137° · ぜんぶ おなじ かく で たねを おく',
+    storyBody: document.querySelector('[data-i18n="storyBody"]').innerHTML,
+  },
+  en: {
+    title: 'Sunflower 137°',
+    subtitle: 'Fibonacci · ages 5–9',
+    angleLabel: 'angle',
+    rays6: '6 rays', rays4: '4 rays', rays3: '3 rays', rays5: '5 rays', rays2: '2 rays',
+    goldenLbl: '✨ golden',
+    rayCount: (k) => `${k} straight rays`,
+    fibCount: (a, b) => `↻ ${a} / ↺ ${b} (Fibonacci)`,
+    spiralCount: (a, b) => `↻ ${a} / ↺ ${b}`,
+    chaos: 'scattered',
+    storyTitle: '🌻 Sunflower 137° · One angle, every seed',
+    storyBody: `<strong>A sunflower</strong> head is packed with hundreds of seeds in a beautiful spiral. But the sunflower <em>does not know any pattern</em>. It does <em>only one thing</em>: <strong>place each new seed exactly 137.5° around from the last one</strong>. About 700 times. The result — <em>no gaps, no overlaps, perfect packing</em> — appears all by itself.<br><br>This <strong>137.5°</strong> is the <strong>golden angle</strong>. If you use any "easy" division of 360° (180°, 120°, 90°, 72°...), the seeds line up in <strong>straight rays</strong> and waste space. But 137.5° cannot be cleanly divided by anything. So the seeds <strong>fill every gap with another gap</strong>, and pack densely.<br><br>Count the spiral arms — you get <strong>21, 34, 55...</strong>: the <strong>Fibonacci numbers</strong>, where each is the sum of the two before. <strong>Pinecones, pineapples, romanesco, daisies</strong> — all the same trick.<br><br><strong>Move the angle slightly</strong> (137.4° or 137.6°) and the pattern <strong>collapses</strong> into chaos. Snap it back to 137.50° — the spirals <em>lock</em> back. Touch the secret of the sunflower with your finger.`,
+  },
+};
+
+let lang = 'ja';
+const T = () => TR[lang];
+
+function applyI18N() {
+  const t = T();
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.dataset.i18n;
+    if (t[k] !== undefined && typeof t[k] === 'string') el.innerHTML = t[k];
+  });
+  document.getElementById('lang-btn').textContent = lang === 'ja' ? 'EN' : 'JA';
+  updateSpiralLabel();
+}
+
+// ============ STATE =============
+let currentAngle = 137.50776; // golden, in degrees
+let targetAngle = 137.50776;
+const N_SEEDS = 700;
+const PETALS = 21;
+
+const cv = document.getElementById('flower');
+const ctx = cv.getContext('2d');
+
+// ============ CANVAS SIZE =============
+function setupCanvas() {
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const rect = cv.getBoundingClientRect();
+  cv.width = Math.round(rect.width * dpr);
+  cv.height = Math.round(rect.height * dpr);
+}
+
+// ============ SPIRAL/RAY DETECTION =============
+function detectPattern(angleDeg) {
+  // Returns { type: 'rays'|'fibonacci'|'spiral'|'chaos', value: ... }
+  // Rays: angle is close to 360/k for small k
+  for (let k = 2; k <= 12; k++) {
+    const ideal = 360 / k;
+    if (Math.abs(angleDeg - ideal) < 0.4 + k * 0.02) {
+      return { type: 'rays', count: k };
+    }
+  }
+  // Symmetric for k > 12: also at 360 - 360/k
+  for (let k = 2; k <= 12; k++) {
+    const ideal2 = 360 - 360 / k;
+    if (Math.abs(angleDeg - ideal2) < 0.4 + k * 0.02) {
+      return { type: 'rays', count: k };
+    }
+  }
+  // Near golden 137.50776 → Fibonacci spirals
+  // For ~700 seeds, dominant Fibonacci pair ≈ 34/55 (after a "phase change" beyond ~600)
+  if (Math.abs(angleDeg - 137.50776) < 0.05) {
+    return { type: 'fibonacci', a: 34, b: 55 };
+  }
+  if (Math.abs(angleDeg - 137.50776) < 0.5) {
+    return { type: 'spiral', a: 34, b: 55 };
+  }
+  // Other near-golden ratios (Lucas etc) - treat as spiral
+  if (Math.abs(angleDeg - 99.5) < 0.6) return { type: 'spiral', a: 21, b: 26 };
+  if (Math.abs(angleDeg - 77.95) < 0.6) return { type: 'spiral', a: 13, b: 21 };
+  return { type: 'chaos' };
+}
+
+function updateSpiralLabel() {
+  const info = document.getElementById('spiralInfo');
+  const p = detectPattern(currentAngle);
+  const t = T();
+  if (p.type === 'rays') {
+    info.innerHTML = `<span class="ray">${t.rayCount(p.count)}</span>`;
+  } else if (p.type === 'fibonacci') {
+    info.innerHTML = `<span class="fib">${t.fibCount(p.a, p.b)}</span>`;
+  } else if (p.type === 'spiral') {
+    info.innerHTML = `<span class="fib">${t.spiralCount(p.a, p.b)}</span>`;
+  } else {
+    info.textContent = t.chaos;
+  }
+}
+
+// ============ DRAW =============
+function drawFlower() {
+  const W = cv.width, H = cv.height;
+  const cx = W / 2, cy = H / 2;
+  const minDim = Math.min(W, H);
+  const headR = minDim * 0.39; // sunflower head radius
+  const seedScale = headR / Math.sqrt(N_SEEDS - 1);
+
+  // Sky/grass background already on container; paint subtle sky→grass gradient
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#7eb1d4');
+  bg.addColorStop(0.45, '#9fcd80');
+  bg.addColorStop(1, '#5e8c3a');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Stem
+  ctx.save();
+  ctx.strokeStyle = '#3e6620';
+  ctx.lineWidth = minDim * 0.026;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(cx + minDim * 0.04, cy + minDim * 0.05);
+  ctx.bezierCurveTo(cx + minDim * 0.07, cy + minDim * 0.25, cx + minDim * 0.05, cy + minDim * 0.4, cx + minDim * 0.02, H);
+  ctx.stroke();
+  // Leaf
+  ctx.fillStyle = '#4f8a26';
+  ctx.beginPath();
+  ctx.ellipse(cx + minDim * 0.18, cy + minDim * 0.32, minDim * 0.13, minDim * 0.06, -0.3, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#3e6620';
+  ctx.beginPath();
+  ctx.moveTo(cx + minDim * 0.06, cy + minDim * 0.31);
+  ctx.lineTo(cx + minDim * 0.30, cy + minDim * 0.30);
+  ctx.lineTo(cx + minDim * 0.06, cy + minDim * 0.33);
+  ctx.fill();
+  ctx.restore();
+
+  // Petals (21 — Fibonacci)
+  ctx.save();
+  for (let i = 0; i < PETALS; i++) {
+    const t = (i / PETALS) * Math.PI * 2;
+    const px = cx + Math.cos(t) * headR * 0.86;
+    const py = cy + Math.sin(t) * headR * 0.86;
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.rotate(t);
+    // outer petal shadow
+    ctx.fillStyle = '#c8541a';
+    ctx.beginPath();
+    ctx.ellipse(headR * 0.32, 0, headR * 0.42, headR * 0.13, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // petal
+    ctx.fillStyle = '#f9a541';
+    ctx.beginPath();
+    ctx.ellipse(headR * 0.31, 0, headR * 0.40, headR * 0.115, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // petal highlight
+    ctx.fillStyle = '#fde08a';
+    ctx.beginPath();
+    ctx.ellipse(headR * 0.28, -headR * 0.025, headR * 0.20, headR * 0.04, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+
+  // Sunflower head disc backdrop
+  const discGrad = ctx.createRadialGradient(cx - headR * 0.2, cy - headR * 0.2, headR * 0.1, cx, cy, headR);
+  discGrad.addColorStop(0, '#5a3818');
+  discGrad.addColorStop(0.5, '#3e240e');
+  discGrad.addColorStop(1, '#2a1606');
+  ctx.fillStyle = discGrad;
+  ctx.beginPath();
+  ctx.arc(cx, cy, headR * 1.0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Seeds (Vogel)
+  const angleRad = currentAngle * Math.PI / 180;
+  const seedShadow = ctx;
+  for (let n = 0; n < N_SEEDS; n++) {
+    const r = seedScale * Math.sqrt(n);
+    if (r > headR * 0.97) continue;
+    const theta = n * angleRad;
+    const x = cx + r * Math.cos(theta);
+    const y = cy + r * Math.sin(theta);
+    const t = n / (N_SEEDS - 1);
+    const seedR = 1.5 + t * (minDim * 0.011) + minDim * 0.003;
+    // seed color: dark center, slightly lighter outer
+    const cr = 30 + t * 60;
+    const cg = 18 + t * 40;
+    const cb = 8 + t * 18;
+    ctx.fillStyle = `rgb(${cr|0},${cg|0},${cb|0})`;
+    ctx.beginPath();
+    ctx.arc(x, y, seedR, 0, Math.PI * 2);
+    ctx.fill();
+    // tiny highlight
+    ctx.fillStyle = `rgba(255,220,160,${0.15 + t * 0.1})`;
+    ctx.beginPath();
+    ctx.arc(x - seedR * 0.3, y - seedR * 0.3, seedR * 0.45, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Disc rim
+  ctx.strokeStyle = 'rgba(20,10,4,0.5)';
+  ctx.lineWidth = minDim * 0.005;
+  ctx.beginPath();
+  ctx.arc(cx, cy, headR * 1.005, 0, Math.PI * 2);
+  ctx.stroke();
+}
+
+// ============ ANIMATION =============
+let lastT = 0;
+function loop(t) {
+  if (!lastT) lastT = t;
+  lastT = t;
+  // smoothly approach target
+  const diff = targetAngle - currentAngle;
+  if (Math.abs(diff) > 0.001) {
+    currentAngle += diff * 0.15;
+    document.getElementById('angleNum').textContent = currentAngle.toFixed(2);
+    updateSpiralLabel();
+    drawFlower();
+  }
+  requestAnimationFrame(loop);
+}
+
+// ============ CONTROLS =============
+const slider = document.getElementById('angleSlider');
+function setAngle(deg, animate = true) {
+  deg = Math.max(40, Math.min(180, deg));
+  targetAngle = deg;
+  slider.value = deg.toFixed(2);
+  document.getElementById('angleNum').textContent = deg.toFixed(2);
+  if (!animate) {
+    currentAngle = deg;
+    drawFlower();
+  }
+  // Update preset highlights
+  document.querySelectorAll('.preset-btn').forEach(b => {
+    const pa = parseFloat(b.dataset.angle);
+    b.classList.toggle('active', Math.abs(pa - deg) < 0.05);
+  });
+}
+
+slider.addEventListener('input', (e) => {
+  const v = parseFloat(e.target.value);
+  targetAngle = v;
+  document.getElementById('angleNum').textContent = v.toFixed(2);
+  document.querySelectorAll('.preset-btn').forEach(b => {
+    const pa = parseFloat(b.dataset.angle);
+    b.classList.toggle('active', Math.abs(pa - v) < 0.05);
+  });
+});
+
+document.querySelectorAll('.preset-btn').forEach(b => {
+  b.addEventListener('click', () => {
+    setAngle(parseFloat(b.dataset.angle));
+  });
+});
+
+document.getElementById('plus-btn').addEventListener('click', () => {
+  setAngle(targetAngle + 0.1);
+});
+document.getElementById('minus-btn').addEventListener('click', () => {
+  setAngle(targetAngle - 0.1);
+});
+
+document.getElementById('lang-btn').addEventListener('click', () => {
+  lang = lang === 'ja' ? 'en' : 'ja';
+  applyI18N();
+});
+
+// ============ INIT =============
+window.addEventListener('resize', () => { setupCanvas(); drawFlower(); });
+setupCanvas();
+applyI18N();
+drawFlower();
+requestAnimationFrame(loop);
+</script>
+
+</body>
+</html>
